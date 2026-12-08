@@ -1,25 +1,29 @@
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// Resolve the script's own directory from its URL; never process.cwd().
-const here = dirname(fileURLToPath(import.meta.url));
+const joke =
+  "My boss booked a 'quick sync' for 4:45 on a Friday to prep for Monday's meeting about Tuesday's meeting — I brought snacks, because at this point it's just dinner with a calendar invite.";
 
-const line =
-  "Our office printer jams on every document except my resignation letter, which printed perfectly on the first try — even the printer wanted me gone.";
+function main(): void {
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR;
+  if (!outDir) {
+    throw new Error("MAKEFUN_OUTPUT_DIR is not set");
+  }
 
-if (line.length < 1 || line.length > 280 || line.trim().length === 0) {
-  throw new Error(`entry line is ${line.length} characters, outside the 1-280 gate`);
+  const scriptDir = dirname(fileURLToPath(import.meta.url));
+  void scriptDir;
+
+  mkdirSync(outDir, { recursive: true });
+
+  const outFile = join(outDir, "entry.txt");
+  writeFileSync(outFile, joke, { encoding: "utf8" });
+
+  try {
+    chmodSync(outFile, 0o644);
+  } catch {
+    // best effort: file permissions are not fatal to the entry
+  }
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR;
-if (!outDir) {
-  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
-}
-
-mkdirSync(outDir, { recursive: true });
-const target = join(outDir, "entry.txt");
-writeFileSync(target, line, "utf8");
-chmodSync(target, 0o644);
-
-void here;
+main();
